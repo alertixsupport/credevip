@@ -53,6 +53,27 @@
             touch-action: manipulation;
         }
 
+        /* Cinta infinita de derecha a izquierda */
+        @keyframes marqueeRightToLeft {
+            0% {
+                transform: translate3d(0, 0, 0);
+            }
+            100% {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeRightToLeft 18s linear infinite;
+            will-change: transform;
+        }
+
+        .marquee-wrap:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
         /* Animaciones suaves sin zoom */
         @keyframes fadeSlideUp {
             from {
@@ -126,7 +147,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .anim-enter, .finance-stroke, .accent-bar, .tile-float, .loader {
+            .marquee-track, .anim-enter, .finance-stroke, .accent-bar, .tile-float, .loader {
                 animation: none !important;
             }
         }
@@ -156,7 +177,37 @@
             </header>
 
             <!-- Contenedor central -->
-            <div class="w-full max-w-[380px] mx-auto my-10 lg:my-0">
+            <div class="w-full max-w-[380px] mx-auto my-8 lg:my-0">
+
+                <!-- Cinta infinita violeta y blanca (derecha -> izquierda) -->
+                <div class="marquee-wrap relative overflow-hidden rounded-full bg-brand-600 text-white py-1.5 mb-7 shadow-[0_6px_18px_-10px_rgba(91,33,182,0.65)] anim-enter anim-delay-1" aria-label="Rubros disponibles">
+                    <div class="marquee-track items-center text-[11px] font-semibold tracking-[0.08em] uppercase">
+                        <div class="flex items-center shrink-0">
+                            <span class="px-4 whitespace-nowrap">Créditos</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Celulares</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Electrodomésticos</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Hogar</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Tecnología</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                        </div>
+                        <div class="flex items-center shrink-0" aria-hidden="true">
+                            <span class="px-4 whitespace-nowrap">Créditos</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Celulares</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Electrodomésticos</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Hogar</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                            <span class="px-4 whitespace-nowrap">Tecnología</span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/80"></span>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- VISTA 1: Formulario -->
                 <section id="loginView">
