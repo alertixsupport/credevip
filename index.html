@@ -1,1 +1,593 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CREDEVIP — Acceso al sistema corporativo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        ink: {
+                            950: '#0A0A0C',
+                            900: '#111114',
+                            700: '#27272A',
+                            500: '#52525B',
+                            400: '#71717A',
+                        },
+                        brand: {
+                            600: '#5B21B6',
+                            700: '#4C1D95',
+                            500: '#6D28D9',
+                            50: '#F5F3FF',
+                            100: '#EDE9FE',
+                        },
+                        surface: {
+                            white: '#FFFFFF',
+                            muted: '#F8F9FA',
+                            line: '#E5E7EB',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Transiciones limpias y discretas */
+        @keyframes viewIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-enter {
+            animation: viewIn 0.25s ease-out forwards;
+        }
+        /* Spinner sobrio */
+        .loader {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFFFFF;
+            border-radius: 9999px;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Detalle geométrico arquitectónico muy sutil en el panel derecho */
+        .architectural-lines {
+            background-image:
+                linear-gradient(to right, #E5E7EB 1px, transparent 1px),
+                linear-gradient(to bottom, #E5E7EB 1px, transparent 1px);
+            background-size: 64px 64px;
+        }
+    </style>
+</head>
+<body class="bg-surface-white text-ink-900 antialiased min-h-screen font-sans selection:bg-brand-100 selection:text-brand-700">
+
+    <div class="min-h-screen w-full flex flex-col lg:flex-row">
+
+        <!-- PANEL IZQUIERDO: Área principal blanca con el formulario centrado -->
+        <main class="w-full lg:w-[58%] xl:w-[56%] bg-surface-white flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 min-h-screen lg:min-h-0">
+
+            <!-- Cabecera minimalista: Logotipo tipográfico + monograma -->
+            <header class="w-full max-w-[400px] mx-auto lg:mx-0 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <!-- Monograma geométrico minimalista en negro y violeta -->
+                    <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect width="28" height="28" rx="4" fill="#111114"/>
+                        <path d="M18.5 9.5H12.5C10.567 9.5 9 11.067 9 13V15C9 16.933 10.567 18.5 12.5 18.5H18.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="square"/>
+                        <rect x="16.5" y="12.5" width="3.2" height="3.2" fill="#6D28D9"/>
+                    </svg>
+                    <span class="font-bold text-[17px] tracking-[0.14em] text-ink-950 uppercase">
+                        CREDEVIP
+                    </span>
+                </div>
+                <span class="text-[11px] font-medium uppercase tracking-[0.08em] text-ink-400 border border-surface-line px-2 py-0.5 rounded">
+                    Interno
+                </span>
+            </header>
+
+            <!-- Contenedor central del formulario -->
+            <div class="w-full max-w-[380px] mx-auto my-12 lg:my-0">
+
+                <!-- VISTA 1: Formulario de inicio de sesión -->
+                <section id="loginView" class="view-enter">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-semibold tracking-tight text-ink-950">
+                            Iniciar sesión
+                        </h1>
+                        <p class="text-sm text-ink-500 mt-1.5">
+                            Acceso al sistema corporativo
+                        </p>
+                    </div>
+
+                    <!-- Alerta global de error (sin alerts nativos) -->
+                    <div id="formAlert" role="alert" class="hidden mb-5 px-3.5 py-3 rounded-md border border-red-200 bg-red-50 text-red-800 text-xs leading-relaxed">
+                        <span id="formAlertText">Credenciales inválidas. Verifique los datos ingresados.</span>
+                    </div>
+
+                    <form id="loginForm" novalidate class="space-y-5">
+                        <!-- Campo: Usuario -->
+                        <div>
+                            <label for="username" class="block text-xs font-medium text-ink-900 mb-1.5">
+                                Usuario
+                            </label>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                autocomplete="username"
+                                placeholder="Usuario o legajo"
+                                class="w-full h-11 px-3.5 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                            >
+                            <p id="usernameError" class="hidden text-xs text-red-700 mt-1.5"></p>
+                        </div>
+
+                        <!-- Campo: Contraseña -->
+                        <div>
+                            <label for="password" class="block text-xs font-medium text-ink-900 mb-1.5">
+                                Contraseña
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    autocomplete="current-password"
+                                    placeholder="Ingrese su contraseña"
+                                    class="w-full h-11 pl-3.5 pr-11 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                                >
+                                <button
+                                    type="button"
+                                    id="togglePassword"
+                                    aria-label="Mostrar u ocultar contraseña"
+                                    class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-ink-400 hover:text-ink-900 transition-colors focus:outline-none"
+                                >
+                                    <!-- Icono Ojo -->
+                                    <svg id="eyeOpen" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-7 9.75-7 9.75 7 9.75 7-3.75 7-9.75 7S2.25 12 2.25 12z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <!-- Icono Ojo tachado -->
+                                    <svg id="eyeClosed" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58A2 2 0 0012 14a2 2 0 001.42-.58M9.88 5.09A9.77 9.77 0 0112 5c6 0 9.75 7 9.75 7a16.57 16.57 0 01-2.55 3.4M6.61 6.61A16.64 16.64 0 002.25 12s3.75 7 9.75 7c1.6 0 3.06-.37 4.35-1.01"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p id="passwordError" class="hidden text-xs text-red-700 mt-1.5"></p>
+                        </div>
+
+                        <!-- Recordar usuario y Recuperar contraseña -->
+                        <div class="flex items-center justify-between gap-3 pt-0.5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input
+                                    type="checkbox"
+                                    id="rememberUser"
+                                    class="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-600 accent-brand-600 cursor-pointer"
+                                >
+                                <span class="text-xs text-ink-500">Recordar usuario</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="openResetBtn"
+                                class="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline underline-offset-4 transition-colors focus:outline-none"
+                            >
+                                Recuperar contraseña
+                            </button>
+                        </div>
+
+                        <!-- Botón principal sólido en violeta corporativo -->
+                        <button
+                            type="submit"
+                            id="submitBtn"
+                            class="w-full h-11 mt-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            <span id="submitText">Ingresar</span>
+                            <span id="submitSpinner" class="loader hidden"></span>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- VISTA 2: Confirmación de acceso autorizado -->
+                <section id="successView" class="hidden view-enter">
+                    <div class="border border-surface-line rounded-lg p-6 bg-surface-muted/60">
+                        <div class="w-9 h-9 rounded-full bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-4">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-semibold text-ink-950">Acceso autorizado</h2>
+                        <p class="text-sm text-ink-500 mt-1.5 leading-relaxed">
+                            Sesión iniciada correctamente para el usuario
+                            <span id="authenticatedUser" class="font-medium text-ink-950"></span>.
+                        </p>
+                        <div class="mt-5 pt-4 border-t border-surface-line flex items-center justify-between text-xs text-ink-400">
+                            <span>Estado: Sesión activa</span>
+                            <span id="sessionTime"></span>
+                        </div>
+                        <button
+                            type="button"
+                            id="logoutBtn"
+                            class="w-full h-10 mt-5 bg-surface-white hover:bg-gray-50 border border-surface-line text-ink-900 text-sm font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-1"
+                        >
+                            Cerrar sesión
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Pie discreto del formulario -->
+            <footer class="w-full max-w-[400px] mx-auto lg:mx-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-400 pt-6 border-t border-surface-line">
+                <p>Conexión cifrada · Uso exclusivo personal autorizado</p>
+                <button
+                    type="button"
+                    id="openHelpBtn"
+                    class="text-left sm:text-right font-medium text-ink-700 hover:text-brand-600 transition-colors focus:outline-none"
+                >
+                    Mesa de ayuda
+                </button>
+            </footer>
+        </main>
+
+        <!-- PANEL DERECHO: Minimalista, arquitectónico y sobrio (solo desktop) -->
+        <aside class="hidden lg:flex lg:w-[42%] xl:w-[44%] bg-surface-muted border-l border-surface-line relative flex-col justify-between p-12 xl:p-16 overflow-hidden">
+            <!-- Retícula arquitectónica discreta -->
+            <div class="absolute inset-0 architectural-lines opacity-55 pointer-events-none"></div>
+
+            <!-- Elemento geométrico sobrio en violeta y negro -->
+            <div class="relative z-10 flex items-center justify-between">
+                <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
+                    Sello de acceso corporativo
+                </span>
+                <span class="w-2 h-2 bg-brand-600"></span>
+            </div>
+
+            <div class="relative z-10 my-auto">
+                <div class="w-12 h-1 bg-brand-600 mb-6"></div>
+                <p class="text-4xl xl:text-5xl font-bold tracking-[0.12em] text-ink-950 uppercase leading-none">
+                    CREDEVIP
+                </p>
+                <p class="text-xs font-medium uppercase tracking-[0.18em] text-ink-500 mt-4">
+                    Sistema de Gestión Interna
+                </p>
+
+                <!-- Línea estructural y bloque minimalista -->
+                <div class="mt-12 grid grid-cols-3 gap-px bg-surface-line border border-surface-line max-w-[260px]">
+                    <div class="h-14 bg-surface-white"></div>
+                    <div class="h-14 bg-ink-950"></div>
+                    <div class="h-14 bg-surface-muted"></div>
+                    <div class="h-14 bg-surface-muted"></div>
+                    <div class="h-14 bg-brand-600"></div>
+                    <div class="h-14 bg-surface-white"></div>
+                </div>
+            </div>
+
+            <div class="relative z-10 flex items-center justify-between pt-6 border-t border-surface-line text-xs text-ink-500">
+                <span>© 2026 CREDEVIP</span>
+                <span class="font-mono text-[11px] text-ink-400">PORTAL-INT</span>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- MODAL: Recuperar contraseña -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 view-enter">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h2 id="resetModalTitle" class="text-base font-semibold text-ink-950">
+                        Recuperar contraseña
+                    </h2>
+                    <p class="text-xs text-ink-500 mt-1">
+                        Restablecimiento de clave de acceso interno
+                    </p>
+                </div>
+                <button type="button" class="close-modal text-ink-400 hover:text-ink-900 p-1 -mr-1 -mt-1" data-target="resetModal" aria-label="Cerrar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="resetFormWrap">
+                <p class="text-sm text-ink-500 mb-5 leading-relaxed">
+                    Ingrese su usuario o correo corporativo. Se enviarán las instrucciones de restablecimiento a su casilla registrada.
+                </p>
+                <form id="resetForm" novalidate class="space-y-4">
+                    <div>
+                        <label for="resetInput" class="block text-xs font-medium text-ink-900 mb-1.5">
+                            Usuario o correo corporativo
+                        </label>
+                        <input
+                            type="text"
+                            id="resetInput"
+                            placeholder="usuario@credevip.com.ar"
+                            class="w-full h-10 px-3 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                        >
+                        <p id="resetError" class="hidden text-xs text-red-700 mt-1.5"></p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2.5 pt-2">
+                        <button type="button" class="close-modal h-9 px-4 text-xs font-medium text-ink-700 border border-surface-line rounded-md hover:bg-surface-muted transition-colors" data-target="resetModal">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="h-9 px-4 text-xs font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-md transition-colors">
+                            Enviar instrucciones
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="resetDoneWrap" class="hidden pt-2">
+                <div class="p-3.5 rounded-md bg-brand-50 border border-brand-100 text-xs text-ink-700 leading-relaxed mb-5">
+                    Si el usuario ingresado se encuentra activo, recibirá un enlace de restablecimiento en su correo corporativo dentro de los próximos minutos.
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" class="close-modal h-9 px-4 text-xs font-medium text-white bg-ink-950 hover:bg-ink-700 rounded-md transition-colors" data-target="resetModal">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Mesa de ayuda -->
+    <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 view-enter">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h2 id="helpModalTitle" class="text-base font-semibold text-ink-950">
+                        Mesa de ayuda
+                    </h2>
+                    <p class="text-xs text-ink-500 mt-1">
+                        Soporte interno para empleados y operadores
+                    </p>
+                </div>
+                <button type="button" class="close-modal text-ink-400 hover:text-ink-900 p-1 -mr-1 -mt-1" data-target="helpModal" aria-label="Cerrar">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="border border-surface-line rounded-md divide-y divide-surface-line text-sm">
+                <div class="p-3.5 flex items-center justify-between gap-4">
+                    <span class="text-xs text-ink-500">Interno telefónico</span>
+                    <span class="font-medium text-ink-950 text-xs sm:text-sm">Int. 114 / 115</span>
+                </div>
+                <div class="p-3.5 flex items-center justify-between gap-4">
+                    <span class="text-xs text-ink-500">Correo electrónico</span>
+                    <span class="font-medium text-ink-950 text-xs sm:text-sm">sistemas@credevip.com.ar</span>
+                </div>
+                <div class="p-3.5 flex items-center justify-between gap-4">
+                    <span class="text-xs text-ink-500">Horario de atención</span>
+                    <span class="font-medium text-ink-950 text-xs sm:text-sm">Lun. a Vie. 08:30 a 18:30</span>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button type="button" class="close-modal h-9 px-4 text-xs font-medium text-white bg-ink-950 hover:bg-ink-700 rounded-md transition-colors" data-target="helpModal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const rememberUser = document.getElementById('rememberUser');
+            const togglePassword = document.getElementById('togglePassword');
+            const eyeOpen = document.getElementById('eyeOpen');
+            const eyeClosed = document.getElementById('eyeClosed');
+
+            const usernameError = document.getElementById('usernameError');
+            const passwordError = document.getElementById('passwordError');
+            const formAlert = document.getElementById('formAlert');
+            const formAlertText = document.getElementById('formAlertText');
+
+            const submitBtn = document.getElementById('submitBtn');
+            const submitText = document.getElementById('submitText');
+            const submitSpinner = document.getElementById('submitSpinner');
+
+            const loginView = document.getElementById('loginView');
+            const successView = document.getElementById('successView');
+            const authenticatedUser = document.getElementById('authenticatedUser');
+            const sessionTime = document.getElementById('sessionTime');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const STORAGE_KEY = 'credevip_saved_user';
+
+            // Cargar usuario recordado si existe
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    usernameInput.value = saved;
+                    rememberUser.checked = true;
+                }
+            } catch (_) {}
+
+            // Mostrar / ocultar contraseña
+            togglePassword.addEventListener('click', () => {
+                const showing = passwordInput.type === 'text';
+                passwordInput.type = showing ? 'password' : 'text';
+                eyeOpen.classList.toggle('hidden', !showing);
+                eyeClosed.classList.toggle('hidden', showing);
+            });
+
+            // Limpiar mensajes de error al editar
+            const clearFieldError = (input, errorEl) => {
+                errorEl.classList.add('hidden');
+                input.classList.remove('border-red-600');
+                formAlert.classList.add('hidden');
+            };
+
+            usernameInput.addEventListener('input', () => clearFieldError(usernameInput, usernameError));
+            passwordInput.addEventListener('input', () => clearFieldError(passwordInput, passwordError));
+
+            // Validación y envío simulado
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const user = usernameInput.value.trim();
+                const pass = passwordInput.value;
+                let valid = true;
+
+                formAlert.classList.add('hidden');
+                usernameError.classList.add('hidden');
+                passwordError.classList.add('hidden');
+                usernameInput.classList.remove('border-red-600');
+                passwordInput.classList.remove('border-red-600');
+
+                if (!user) {
+                    usernameError.textContent = 'Ingrese su usuario o legajo.';
+                    usernameError.classList.remove('hidden');
+                    usernameInput.classList.add('border-red-600');
+                    valid = false;
+                } else if (user.length < 3) {
+                    usernameError.textContent = 'El usuario debe contener al menos 3 caracteres.';
+                    usernameError.classList.remove('hidden');
+                    usernameInput.classList.add('border-red-600');
+                    valid = false;
+                }
+
+                if (!pass) {
+                    passwordError.textContent = 'Ingrese su contraseña.';
+                    passwordError.classList.remove('hidden');
+                    passwordInput.classList.add('border-red-600');
+                    valid = false;
+                } else if (pass.length < 4) {
+                    passwordError.textContent = 'La contraseña debe contener al menos 4 caracteres.';
+                    passwordError.classList.remove('hidden');
+                    passwordInput.classList.add('border-red-600');
+                    valid = false;
+                }
+
+                if (!valid) return;
+
+                // Recordar usuario
+                try {
+                    if (rememberUser.checked) {
+                        localStorage.setItem(STORAGE_KEY, user);
+                    } else {
+                        localStorage.removeItem(STORAGE_KEY);
+                    }
+                } catch (_) {}
+
+                // Estado de carga
+                submitBtn.disabled = true;
+                submitText.textContent = 'Verificando...';
+                submitSpinner.classList.remove('hidden');
+
+                setTimeout(() => {
+                    submitBtn.disabled = false;
+                    submitText.textContent = 'Ingresar';
+                    submitSpinner.classList.add('hidden');
+
+                    // Simulación de error con usuario "error" o clave "0000"
+                    if (user.toLowerCase() === 'error' || pass === '0000') {
+                        formAlertText.textContent = 'Usuario o contraseña incorrectos. Verifique los datos e intente nuevamente.';
+                        formAlert.classList.remove('hidden');
+                        return;
+                    }
+
+                    // Acceso autorizado
+                    authenticatedUser.textContent = user;
+                    const now = new Date();
+                    sessionTime.textContent = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ' hs';
+                    loginView.classList.add('hidden');
+                    successView.classList.remove('hidden');
+                }, 900);
+            });
+
+            // Volver al formulario
+            logoutBtn.addEventListener('click', () => {
+                passwordInput.value = '';
+                passwordInput.type = 'password';
+                eyeOpen.classList.remove('hidden');
+                eyeClosed.classList.add('hidden');
+                successView.classList.add('hidden');
+                loginView.classList.remove('hidden');
+            });
+
+            // Modales
+            const openModal = (id) => {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+
+            const closeModal = (id) => {
+                const modal = document.getElementById(id);
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('openResetBtn').addEventListener('click', () => {
+                document.getElementById('resetFormWrap').classList.remove('hidden');
+                document.getElementById('resetDoneWrap').classList.add('hidden');
+                document.getElementById('resetError').classList.add('hidden');
+                document.getElementById('resetInput').value = usernameInput.value.trim();
+                openModal('resetModal');
+            });
+
+            document.getElementById('openHelpBtn').addEventListener('click', () => {
+                openModal('helpModal');
+            });
+
+            document.querySelectorAll('.close-modal').forEach((btn) => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.target));
+            });
+
+            ['resetModal', 'helpModal'].forEach((id) => {
+                const el = document.getElementById(id);
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) closeModal(id);
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('resetModal');
+                    closeModal('helpModal');
+                }
+            });
+
+            // Envío simulado de recuperación de contraseña
+            const resetForm = document.getElementById('resetForm');
+            const resetInput = document.getElementById('resetInput');
+            const resetError = document.getElementById('resetError');
+
+            resetForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const value = resetInput.value.trim();
+                if (!value || value.length < 3) {
+                    resetError.textContent = 'Ingrese un usuario o correo válido.';
+                    resetError.classList.remove('hidden');
+                    return;
+                }
+                resetError.classList.add('hidden');
+                document.getElementById('resetFormWrap').classList.add('hidden');
+                document.getElementById('resetDoneWrap').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
