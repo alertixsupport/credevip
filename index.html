@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CREDEVIP — Portal de clientes</title>
+    <title>CREDEVIP — Clientes</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <!-- Fuentes: Plus Jakarta Sans + Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -17,6 +17,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         ink: {
@@ -45,13 +46,6 @@
     </script>
 
     <style>
-        @keyframes viewIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .view-enter {
-            animation: viewIn 0.25s ease-out forwards;
-        }
         .loader {
             width: 15px;
             height: 15px;
@@ -75,48 +69,42 @@
 
     <div class="min-h-screen w-full flex flex-col lg:flex-row">
 
-        <!-- PANEL IZQUIERDO: Acceso directo sin card -->
+        <!-- PANEL IZQUIERDO: Acceso de clientes sin card -->
         <main class="w-full lg:w-[58%] xl:w-[56%] bg-surface-white flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 min-h-screen lg:min-h-0">
 
-            <!-- Logo CREDEVIP centrado arriba -->
-            <header class="w-full max-w-[400px] mx-auto flex flex-col items-center text-center">
-                <svg class="w-12 h-12 mb-3" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect width="48" height="48" rx="12" fill="#111114"/>
-                    <rect x="1" y="1" width="46" height="46" rx="11" stroke="#FFFFFF" stroke-opacity="0.12"/>
-                    <path d="M31 15.5H21.5C17.9101 15.5 15 18.4101 15 22V26C15 29.5899 17.9101 32.5 21.5 32.5H31" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
-                    <rect x="26.5" y="21.5" width="7" height="5" rx="1.2" fill="#6D28D9"/>
-                    <circle cx="33.5" cy="15.5" r="2" fill="#A78BFA"/>
-                </svg>
-                <span class="font-bold text-[19px] tracking-[0.2em] text-ink-950 uppercase leading-none">
+            <!-- Encabezado: CREDEVIP + ícono de finanzas al costado -->
+            <header class="w-full max-w-[400px] mx-auto flex items-center justify-center gap-2.5">
+                <span class="font-display font-bold text-[22px] tracking-[0.14em] text-ink-950 uppercase leading-none">
                     CREDEVIP
                 </span>
-                <span class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-0.5 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
-                    Portal de clientes
+                <span class="w-7 h-7 rounded-md bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4"/>
+                    </svg>
                 </span>
             </header>
 
-            <!-- Contenedor central del formulario (sin card) -->
+            <!-- Contenedor central -->
             <div class="w-full max-w-[380px] mx-auto my-12 lg:my-0">
 
-                <!-- VISTA 1: Formulario de inicio de sesión -->
-                <section id="loginView" class="view-enter">
+                <!-- VISTA 1: Formulario -->
+                <section id="loginView">
                     <div class="mb-8 text-center">
-                        <h1 class="text-2xl font-semibold tracking-tight text-ink-950">
-                            Acceso de clientes
+                        <h1 class="font-display text-2xl font-bold tracking-tight text-ink-950">
+                            Iniciar sesión
                         </h1>
                         <p class="text-sm text-ink-500 mt-1.5">
-                            Consulte su cuenta, cuotas y resúmenes
+                            Consulte su cuenta y cuotas
                         </p>
                     </div>
 
-                    <!-- Alerta global de error -->
+                    <!-- Alerta de autenticación -->
                     <div id="formAlert" role="alert" class="hidden mb-5 px-3.5 py-3 rounded-md border border-red-200 bg-red-50 text-red-800 text-xs leading-relaxed">
-                        <span id="formAlertText">DNI, CUIT o contraseña incorrectos. Verifique los datos ingresados.</span>
+                        <span id="formAlertText">No pudimos validar los datos ingresados.</span>
                     </div>
 
                     <form id="loginForm" novalidate class="space-y-5">
-                        <!-- Identificador del cliente -->
                         <div>
                             <label for="username" class="block text-xs font-medium text-ink-900 mb-1.5">
                                 DNI, CUIT o correo
@@ -126,13 +114,12 @@
                                 id="username"
                                 name="username"
                                 autocomplete="username"
-                                placeholder="Ej. 20345678901 o cliente@correo.com"
+                                placeholder="20345678901"
                                 class="w-full h-11 px-3.5 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
                             >
                             <p id="usernameError" class="hidden text-xs text-red-700 mt-1.5"></p>
                         </div>
 
-                        <!-- Contraseña -->
                         <div>
                             <label for="password" class="block text-xs font-medium text-ink-900 mb-1.5">
                                 Contraseña
@@ -143,7 +130,7 @@
                                     id="password"
                                     name="password"
                                     autocomplete="current-password"
-                                    placeholder="Ingrese su clave de acceso"
+                                    placeholder="Ingrese su clave"
                                     class="w-full h-11 pl-3.5 pr-11 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
                                 >
                                 <button
@@ -164,7 +151,6 @@
                             <p id="passwordError" class="hidden text-xs text-red-700 mt-1.5"></p>
                         </div>
 
-                        <!-- Recordar dato y Olvidé mi clave -->
                         <div class="flex items-center justify-between gap-3 pt-0.5">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input
@@ -183,33 +169,31 @@
                             </button>
                         </div>
 
-                        <!-- Botón principal -->
                         <button
                             type="submit"
                             id="submitBtn"
                             class="w-full h-11 mt-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
                         >
-                            <span id="submitText">Ingresar a mi cuenta</span>
+                            <span id="submitText">Ingresar</span>
                             <span id="submitSpinner" class="loader hidden"></span>
                         </button>
                     </form>
                 </section>
 
-                <!-- VISTA 2: Confirmación de acceso de cliente -->
-                <section id="successView" class="hidden view-enter">
+                <!-- VISTA 2: Sesión iniciada -->
+                <section id="successView" class="hidden">
                     <div class="border border-surface-line rounded-lg p-6 bg-surface-muted/60">
                         <div class="w-9 h-9 rounded-full bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-4">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
                         </div>
-                        <h2 class="text-lg font-semibold text-ink-950">Bienvenido a su cuenta</h2>
+                        <h2 class="font-display text-lg font-bold text-ink-950">Cuenta activa</h2>
                         <p class="text-sm text-ink-500 mt-1.5 leading-relaxed">
-                            Sesión iniciada para
-                            <span id="authenticatedUser" class="font-medium text-ink-950"></span>.
+                            Ingresó como <span id="authenticatedUser" class="font-medium text-ink-950"></span>.
                         </p>
                         <div class="mt-5 pt-4 border-t border-surface-line flex items-center justify-between text-xs text-ink-400">
-                            <span>Cuenta de cliente activa</span>
+                            <span>Estado: Conectado</span>
                             <span id="sessionTime"></span>
                         </div>
                         <button
@@ -217,44 +201,44 @@
                             id="logoutBtn"
                             class="w-full h-10 mt-5 bg-surface-white hover:bg-gray-50 border border-surface-line text-ink-900 text-sm font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-1"
                         >
-                            Salir de mi cuenta
+                            Cerrar sesión
                         </button>
                     </div>
                 </section>
 
             </div>
 
-            <!-- Pie discreto del formulario -->
-            <footer class="w-full max-w-[400px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-400 pt-6 border-t border-surface-line">
-                <p>Conexión cifrada · Clientes</p>
+            <!-- Pie -->
+            <footer class="w-full max-w-[400px] mx-auto flex items-center justify-between gap-2 text-xs text-ink-400 pt-6 border-t border-surface-line">
+                <span>Clientes</span>
                 <button
                     type="button"
                     id="openHelpBtn"
-                    class="text-left sm:text-right font-medium text-ink-700 hover:text-brand-600 transition-colors focus:outline-none"
+                    class="font-medium text-ink-700 hover:text-brand-600 transition-colors focus:outline-none"
                 >
                     Atención al cliente
                 </button>
             </footer>
         </main>
 
-        <!-- PANEL DERECHO: Minimalista, arquitectónico y sobrio (solo desktop) -->
+        <!-- PANEL DERECHO (desktop) -->
         <aside class="hidden lg:flex lg:w-[42%] xl:w-[44%] bg-surface-muted border-l border-surface-line relative flex-col justify-between p-12 xl:p-16 overflow-hidden">
             <div class="absolute inset-0 architectural-lines opacity-55 pointer-events-none"></div>
 
             <div class="relative z-10 flex items-center justify-between">
                 <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
-                    Autogestión de clientes
+                    Clientes
                 </span>
                 <span class="w-2 h-2 bg-brand-600"></span>
             </div>
 
             <div class="relative z-10 my-auto">
                 <div class="w-12 h-1 bg-brand-600 mb-6"></div>
-                <p class="text-4xl xl:text-5xl font-bold tracking-[0.12em] text-ink-950 uppercase leading-none">
+                <p class="font-display text-4xl xl:text-5xl font-bold tracking-[0.12em] text-ink-950 uppercase leading-none">
                     CREDEVIP
                 </p>
                 <p class="text-xs font-medium uppercase tracking-[0.18em] text-ink-500 mt-4">
-                    Tu cuenta, siempre al día
+                    Finanzas personales
                 </p>
 
                 <div class="mt-12 grid grid-cols-3 gap-px bg-surface-line border border-surface-line max-w-[260px]">
@@ -269,22 +253,22 @@
 
             <div class="relative z-10 flex items-center justify-between pt-6 border-t border-surface-line text-xs text-ink-500">
                 <span>© 2026 CREDEVIP</span>
-                <span class="font-mono text-[11px] text-ink-400">PORTAL-CLI</span>
+                <span class="font-mono text-[11px] text-ink-400">CLI</span>
             </div>
         </aside>
 
     </div>
 
-    <!-- MODAL: Recuperar clave de cliente -->
+    <!-- MODAL: Recuperar clave -->
     <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
-        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 view-enter">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7">
             <div class="flex items-start justify-between mb-4">
                 <div>
-                    <h2 id="resetModalTitle" class="text-base font-semibold text-ink-950">
+                    <h2 id="resetModalTitle" class="font-display text-base font-bold text-ink-950">
                         Recuperar clave
                     </h2>
                     <p class="text-xs text-ink-500 mt-1">
-                        Restablecimiento para su cuenta de cliente
+                        Envío de enlace por correo
                     </p>
                 </div>
                 <button type="button" class="close-modal text-ink-400 hover:text-ink-900 p-1 -mr-1 -mt-1" data-target="resetModal" aria-label="Cerrar">
@@ -295,13 +279,10 @@
             </div>
 
             <div id="resetFormWrap">
-                <p class="text-sm text-ink-500 mb-5 leading-relaxed">
-                    Ingrese su DNI, CUIT o correo registrado. Le enviaremos un enlace para crear una nueva clave.
-                </p>
                 <form id="resetForm" novalidate class="space-y-4">
                     <div>
                         <label for="resetInput" class="block text-xs font-medium text-ink-900 mb-1.5">
-                            DNI, CUIT o correo electrónico
+                            DNI, CUIT o correo
                         </label>
                         <input
                             type="text"
@@ -316,7 +297,7 @@
                             Cancelar
                         </button>
                         <button type="submit" class="h-9 px-4 text-xs font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-md transition-colors">
-                            Enviar enlace
+                            Enviar
                         </button>
                     </div>
                 </form>
@@ -324,7 +305,7 @@
 
             <div id="resetDoneWrap" class="hidden pt-2">
                 <div class="p-3.5 rounded-md bg-brand-50 border border-brand-100 text-xs text-ink-700 leading-relaxed mb-5">
-                    Si el dato corresponde a una cuenta activa, enviamos las instrucciones de recuperación a su correo registrado.
+                    Si el dato es válido, enviamos el enlace a su correo registrado.
                 </div>
                 <div class="flex justify-end">
                     <button type="button" class="close-modal h-9 px-4 text-xs font-medium text-white bg-ink-950 hover:bg-ink-700 rounded-md transition-colors" data-target="resetModal">
@@ -337,14 +318,14 @@
 
     <!-- MODAL: Atención al cliente -->
     <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 view-enter">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7">
             <div class="flex items-start justify-between mb-4">
                 <div>
-                    <h2 id="helpModalTitle" class="text-base font-semibold text-ink-950">
+                    <h2 id="helpModalTitle" class="font-display text-base font-bold text-ink-950">
                         Atención al cliente
                     </h2>
                     <p class="text-xs text-ink-500 mt-1">
-                        Canales directos para consultas de cuenta
+                        Canales de contacto
                     </p>
                 </div>
                 <button type="button" class="close-modal text-ink-400 hover:text-ink-900 p-1 -mr-1 -mt-1" data-target="helpModal" aria-label="Cerrar">
@@ -447,7 +428,7 @@
                     usernameInput.classList.add('border-red-600');
                     valid = false;
                 } else if (user.length < 3) {
-                    usernameError.textContent = 'Ingrese un dato de al menos 3 caracteres.';
+                    usernameError.textContent = 'Mínimo 3 caracteres.';
                     usernameError.classList.remove('hidden');
                     usernameInput.classList.add('border-red-600');
                     valid = false;
@@ -459,7 +440,7 @@
                     passwordInput.classList.add('border-red-600');
                     valid = false;
                 } else if (pass.length < 4) {
-                    passwordError.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+                    passwordError.textContent = 'Mínimo 4 caracteres.';
                     passwordError.classList.remove('hidden');
                     passwordInput.classList.add('border-red-600');
                     valid = false;
@@ -476,16 +457,16 @@
                 } catch (_) {}
 
                 submitBtn.disabled = true;
-                submitText.textContent = 'Verificando...';
+                submitText.textContent = 'Ingresando...';
                 submitSpinner.classList.remove('hidden');
 
                 setTimeout(() => {
                     submitBtn.disabled = false;
-                    submitText.textContent = 'Ingresar a mi cuenta';
+                    submitText.textContent = 'Ingresar';
                     submitSpinner.classList.add('hidden');
 
                     if (user.toLowerCase() === 'error' || pass === '0000') {
-                        formAlertText.textContent = 'No pudimos validar su acceso. Revise su DNI, CUIT o contraseña.';
+                        formAlertText.textContent = 'Datos incorrectos.';
                         formAlert.classList.remove('hidden');
                         return;
                     }
@@ -559,7 +540,7 @@
                 e.preventDefault();
                 const value = resetInput.value.trim();
                 if (!value || value.length < 3) {
-                    resetError.textContent = 'Ingrese un DNI, CUIT o correo válido.';
+                    resetError.textContent = 'Ingrese un dato válido.';
                     resetError.classList.remove('hidden');
                     return;
                 }
