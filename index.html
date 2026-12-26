@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>CREDEVIP — Clientes</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuentes: Plus Jakarta Sans + Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -46,6 +46,69 @@
     </script>
 
     <style>
+        html, body {
+            touch-action: manipulation;
+        }
+        input, button, select, textarea {
+            touch-action: manipulation;
+        }
+
+        /* Animaciones suaves sin zoom */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes drawLine {
+            from { stroke-dashoffset: 48; }
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes shimmerBar {
+            0%, 100% { transform: scaleX(0.75); opacity: 0.7; }
+            50% { transform: scaleX(1); opacity: 1; }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .anim-enter {
+            animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .anim-delay-1 { animation-delay: 0.08s; }
+        .anim-delay-2 { animation-delay: 0.16s; }
+        .anim-delay-3 { animation-delay: 0.24s; }
+
+        .brand-wordmark {
+            background: linear-gradient(120deg, #0A0A0C 0%, #111114 48%, #5B21B6 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .finance-stroke {
+            stroke-dasharray: 48;
+            stroke-dashoffset: 0;
+            animation: drawLine 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .accent-bar {
+            transform-origin: left;
+            animation: shimmerBar 3.2s ease-in-out infinite;
+        }
+
+        .tile-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
         .loader {
             width: 15px;
             height: 15px;
@@ -54,14 +117,18 @@
             border-radius: 9999px;
             animation: spin 0.7s linear infinite;
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+
         .architectural-lines {
             background-image:
                 linear-gradient(to right, #E5E7EB 1px, transparent 1px),
                 linear-gradient(to bottom, #E5E7EB 1px, transparent 1px);
             background-size: 64px 64px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .anim-enter, .finance-stroke, .accent-bar, .tile-float, .loader {
+                animation: none !important;
+            }
         }
     </style>
 </head>
@@ -72,30 +139,33 @@
         <!-- PANEL IZQUIERDO: Acceso de clientes sin card -->
         <main class="w-full lg:w-[58%] xl:w-[56%] bg-surface-white flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 min-h-screen lg:min-h-0">
 
-            <!-- Encabezado: CREDEVIP + ícono de finanzas al costado -->
-            <header class="w-full max-w-[400px] mx-auto flex items-center justify-center gap-2.5">
-                <span class="font-display font-bold text-[22px] tracking-[0.14em] text-ink-950 uppercase leading-none">
-                    CREDEVIP
-                </span>
-                <span class="w-7 h-7 rounded-md bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4"/>
-                    </svg>
-                </span>
+            <!-- Encabezado imponente: CREDEVIP + ícono de finanzas al costado -->
+            <header class="w-full max-w-[400px] mx-auto flex flex-col items-center anim-enter">
+                <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-surface-muted border border-surface-line shadow-[0_6px_24px_-12px_rgba(91,33,182,0.35)]">
+                    <span class="font-display font-extrabold text-[25px] sm:text-[27px] tracking-[0.2em] uppercase leading-none brand-wordmark">
+                        CREDEVIP
+                    </span>
+                    <span class="w-8 h-8 rounded-lg bg-ink-950 text-white flex items-center justify-center shrink-0 ring-1 ring-brand-500/40" aria-hidden="true">
+                        <svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path class="finance-stroke" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="w-24 h-[2px] bg-gradient-to-r from-transparent via-brand-600 to-transparent mt-2.5 accent-bar"></div>
             </header>
 
             <!-- Contenedor central -->
-            <div class="w-full max-w-[380px] mx-auto my-12 lg:my-0">
+            <div class="w-full max-w-[380px] mx-auto my-10 lg:my-0">
 
                 <!-- VISTA 1: Formulario -->
                 <section id="loginView">
-                    <div class="mb-8 text-center">
+                    <div class="mb-7 text-center anim-enter anim-delay-1">
                         <h1 class="font-display text-2xl font-bold tracking-tight text-ink-950">
                             Iniciar sesión
                         </h1>
                         <p class="text-sm text-ink-500 mt-1.5">
-                            Consulte su cuenta y cuotas
+                            Consulte su cuenta, cuotas y vencimientos
                         </p>
                     </div>
 
@@ -104,7 +174,7 @@
                         <span id="formAlertText">No pudimos validar los datos ingresados.</span>
                     </div>
 
-                    <form id="loginForm" novalidate class="space-y-5">
+                    <form id="loginForm" novalidate class="space-y-5 anim-enter anim-delay-2">
                         <div>
                             <label for="username" class="block text-xs font-medium text-ink-900 mb-1.5">
                                 DNI, CUIT o correo
@@ -115,7 +185,7 @@
                                 name="username"
                                 autocomplete="username"
                                 placeholder="20345678901"
-                                class="w-full h-11 px-3.5 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                                class="w-full h-11 px-3.5 text-base sm:text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors duration-200 placeholder:text-ink-400 focus:outline-none focus:border-brand-600"
                             >
                             <p id="usernameError" class="hidden text-xs text-red-700 mt-1.5"></p>
                         </div>
@@ -131,7 +201,7 @@
                                     name="password"
                                     autocomplete="current-password"
                                     placeholder="Ingrese su clave"
-                                    class="w-full h-11 pl-3.5 pr-11 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors placeholder:text-ink-400 focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                                    class="w-full h-11 pl-3.5 pr-11 text-base sm:text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md transition-colors duration-200 placeholder:text-ink-400 focus:outline-none focus:border-brand-600"
                                 >
                                 <button
                                     type="button"
@@ -156,7 +226,7 @@
                                 <input
                                     type="checkbox"
                                     id="rememberUser"
-                                    class="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-brand-600 accent-brand-600 cursor-pointer"
+                                    class="w-4 h-4 rounded border-gray-300 text-brand-600 accent-brand-600 cursor-pointer"
                                 >
                                 <span class="text-xs text-ink-500">Recordar dato</span>
                             </label>
@@ -172,16 +242,32 @@
                         <button
                             type="submit"
                             id="submitBtn"
-                            class="w-full h-11 mt-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium rounded-md transition-colors flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                            class="w-full h-11 mt-2 bg-brand-600 hover:bg-brand-700 active:translate-y-[1px] text-white text-sm font-medium rounded-md transition-all duration-150 flex items-center justify-center gap-2.5 focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed"
                         >
                             <span id="submitText">Ingresar</span>
                             <span id="submitSpinner" class="loader hidden"></span>
                         </button>
                     </form>
+
+                    <!-- Relleno útil de funciones de cuenta -->
+                    <div class="mt-7 pt-5 border-t border-surface-line grid grid-cols-3 gap-2.5 text-center anim-enter anim-delay-3">
+                        <div class="rounded-md bg-surface-muted border border-surface-line px-2 py-2.5 transition-colors hover:border-brand-500/40">
+                            <p class="text-[11px] font-medium text-ink-900">Cuotas</p>
+                            <p class="text-[10px] text-ink-400 mt-0.5">Detalle al día</p>
+                        </div>
+                        <div class="rounded-md bg-surface-muted border border-surface-line px-2 py-2.5 transition-colors hover:border-brand-500/40">
+                            <p class="text-[11px] font-medium text-ink-900">Resúmenes</p>
+                            <p class="text-[10px] text-ink-400 mt-0.5">Descarga PDF</p>
+                        </div>
+                        <div class="rounded-md bg-surface-muted border border-surface-line px-2 py-2.5 transition-colors hover:border-brand-500/40">
+                            <p class="text-[11px] font-medium text-ink-900">Pagos</p>
+                            <p class="text-[10px] text-ink-400 mt-0.5">Comprobantes</p>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- VISTA 2: Sesión iniciada -->
-                <section id="successView" class="hidden">
+                <section id="successView" class="hidden anim-enter">
                     <div class="border border-surface-line rounded-lg p-6 bg-surface-muted/60">
                         <div class="w-9 h-9 rounded-full bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mb-4">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -199,7 +285,7 @@
                         <button
                             type="button"
                             id="logoutBtn"
-                            class="w-full h-10 mt-5 bg-surface-white hover:bg-gray-50 border border-surface-line text-ink-900 text-sm font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-1"
+                            class="w-full h-10 mt-5 bg-surface-white hover:bg-gray-50 border border-surface-line text-ink-900 text-sm font-medium rounded-md transition-colors focus:outline-none"
                         >
                             Cerrar sesión
                         </button>
@@ -209,8 +295,8 @@
             </div>
 
             <!-- Pie -->
-            <footer class="w-full max-w-[400px] mx-auto flex items-center justify-between gap-2 text-xs text-ink-400 pt-6 border-t border-surface-line">
-                <span>Clientes</span>
+            <footer class="w-full max-w-[400px] mx-auto flex items-center justify-between gap-2 text-xs text-ink-400 pt-6 border-t border-surface-line anim-enter anim-delay-3">
+                <span>Clientes · Acceso protegido</span>
                 <button
                     type="button"
                     id="openHelpBtn"
@@ -225,23 +311,47 @@
         <aside class="hidden lg:flex lg:w-[42%] xl:w-[44%] bg-surface-muted border-l border-surface-line relative flex-col justify-between p-12 xl:p-16 overflow-hidden">
             <div class="absolute inset-0 architectural-lines opacity-55 pointer-events-none"></div>
 
-            <div class="relative z-10 flex items-center justify-between">
+            <div class="relative z-10 flex items-center justify-between anim-enter">
                 <span class="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">
                     Clientes
                 </span>
                 <span class="w-2 h-2 bg-brand-600"></span>
             </div>
 
-            <div class="relative z-10 my-auto">
-                <div class="w-12 h-1 bg-brand-600 mb-6"></div>
-                <p class="font-display text-4xl xl:text-5xl font-bold tracking-[0.12em] text-ink-950 uppercase leading-none">
-                    CREDEVIP
-                </p>
+            <div class="relative z-10 my-auto anim-enter anim-delay-1">
+                <div class="w-14 h-1 bg-brand-600 mb-6 accent-bar"></div>
+                <div class="flex items-center gap-3.5">
+                    <p class="font-display text-4xl xl:text-5xl font-extrabold tracking-[0.14em] uppercase leading-none brand-wordmark">
+                        CREDEVIP
+                    </p>
+                    <span class="w-10 h-10 rounded-xl bg-ink-950 text-purple-300 flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4"/>
+                        </svg>
+                    </span>
+                </div>
                 <p class="text-xs font-medium uppercase tracking-[0.18em] text-ink-500 mt-4">
                     Finanzas personales
                 </p>
 
-                <div class="mt-12 grid grid-cols-3 gap-px bg-surface-line border border-surface-line max-w-[260px]">
+                <!-- Información de soporte y disponibilidad -->
+                <div class="mt-8 bg-surface-white border border-surface-line rounded-lg p-4 max-w-[300px] space-y-2.5 text-xs tile-float">
+                    <div class="flex items-center justify-between">
+                        <span class="text-ink-400">Consulta de saldo</span>
+                        <span class="font-medium text-ink-900">24 hs</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-ink-400">Atención</span>
+                        <span class="font-medium text-ink-900">Lun. a Vie. 08:30–18:30</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-ink-400">Línea clientes</span>
+                        <span class="font-medium text-brand-700">0800-CREDEVIP</span>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-3 gap-px bg-surface-line border border-surface-line max-w-[260px]">
                     <div class="h-14 bg-surface-white"></div>
                     <div class="h-14 bg-ink-950"></div>
                     <div class="h-14 bg-surface-muted"></div>
@@ -261,7 +371,7 @@
 
     <!-- MODAL: Recuperar clave -->
     <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
-        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 anim-enter">
             <div class="flex items-start justify-between mb-4">
                 <div>
                     <h2 id="resetModalTitle" class="font-display text-base font-bold text-ink-950">
@@ -288,7 +398,7 @@
                             type="text"
                             id="resetInput"
                             placeholder="cliente@correo.com"
-                            class="w-full h-10 px-3 text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md focus:outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-600"
+                            class="w-full h-10 px-3 text-base sm:text-sm text-ink-950 bg-surface-white border border-surface-line rounded-md focus:outline-none focus:border-brand-600"
                         >
                         <p id="resetError" class="hidden text-xs text-red-700 mt-1.5"></p>
                     </div>
@@ -318,7 +428,7 @@
 
     <!-- MODAL: Atención al cliente -->
     <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink-950/40" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
-        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7">
+        <div class="bg-surface-white border border-surface-line rounded-lg w-full max-w-md p-6 sm:p-7 anim-enter">
             <div class="flex items-start justify-between mb-4">
                 <div>
                     <h2 id="helpModalTitle" class="font-display text-base font-bold text-ink-950">
